@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <title>Lista Chá de Panela</title>
+  <link rel="stylesheet" href="styleHome.css"> 
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+</head>
+<body>
+  <div id="conteinerPrincipal">
+    <br>
+    <h1>Chá de Panela - Vinicius e Andrya</h1>
+
+    <p id="littleLetter">
+      Olá, que maravilha que você vai poder estar conosco nesse dia tão memorável. Nós louvamos a Deus pelo que Ele têm feito e por você poder ser parte disso. Abaixo está um pequeno formulário que nos ajudará a organizar a logística desse maravilhoso evento.
+    </p>
+
+    <br><br>
+
+    <label id="nameTitle" for="nameBox">Seu nome:</label>
+    <input type="text" id="nameBox" name="nome" />
+    <br><br><br>
+
+    <h2 id="chooseAGift">Escolha um presente:</h2>
+    <select id="listaItens">
+      <option value="">-- Selecione um item --</option>
+    </select>
+    <br><br><br><br>
+
+    <button onclick="confirmarPresente()"><b>Confirmar</b></button>
+
+    <script>
+      const SHEET_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQTjWhu7Wle5MtjyGNVwJlcR3GnO0sNNf2SdW7dpqjZVm73denWE73CzVEM7XdFpZaiM5-9HVWg3O3h/pub?gid=0&single=true&output=csv";
+      
+      // Gifts com quantidade (1 padrão, 2 nos itens especiais)
+      const ALL_GIFTS = [
+        {value: "jogo-de-talheres", text: "Jogo de Talheres", qty: 2},
+        {value: "liquidificador", text: "Liquidificador", qty: 1},
+        {value: "sanduicheira", text: "Sanduicheira", qty: 1},
+        {value: "airfryer", text: "AirFryer", qty: 1},
+        {value: "panela-eletrica", text: "Panela Elétrica", qty: 1},
+        {value: "jogo-de-jantar", text: "Jogo de Jantar", qty: 1},
+        {value: "batedeira", text: "Batedeira", qty: 1},
+        {value: "potes-diversos", text: "Potes Diversos", qty: 2},
+        {value: "jogo-de-cafe", text: "Jogo de Café", qty: 1},
+        {value: "jogo-de-copos", text: "Jogo de Copos", qty: 2},
+        {value: "jogo-de-taças", text: "Jogo de Taças", qty: 1},
+        {value: "fruteira", text: "Fruteira", qty: 1},
+        {value: "jarras-de-suco-ou-agua", text: "Jarras de Suco ou água", qty: 2},
+        {value: "panela-de-pressão", text: "Panela de Pressão", qty: 1},
+        {value: "jogo-de-pratos", text: "Jogo de Pratos", qty: 2},
+        {value: "jogo-de-panelas-antiaderente", text: "Jogo de Panelas Antiaderente", qty: 1},
+        {value: "faqueiro", text: "Faqueiro", qty: 1},
+        {value: "panos-de-prato", text: "Panos de Prato", qty: 1},
+        {value: "travessas-de-vidro", text: "Travessas de vidro", qty: 1},
+        {value: "jogo-de-cama", text: "Jogo de cama", qty: 2},
+        {value: "jogo-de-lençois", text: "Jogo de lençois", qty: 2},
+        {value: "jogo-de-colheres-para-servir", text: "Jogo de Colheres para servir", qty: 2},
+        {value: "ventilador", text: "Ventilador", qty: 1},
+        {value: "jogo-de-toalha", text: "Jogo de toalha", qty: 2},
+        {value: "cesto-de-roupa-grande", text: "Cesto de roupa grande", qty: 1},
+        {value: "kit-de-banheiro", text: "Kit de banheiro", qty: 1},
+        {value: "jogo-de-tapete", text: "Jogo de Tapete", qty: 1},
+        {value: "jogo-americano-ou-toalha-de-mesa", text: "Jogo americano ou toalha de mesa", qty: 1},
+        {value: "triturador", text: "Triturador", qty: 1},
+        {value: "porta-tempero", text: "Porta Tempeiro", qty: 1},
+        {value: "escorredo-de-louça", text: "Escorredor de Louça", qty: 1},
+        {value: "kit-cabide-madeira", text: "Kit cabide madeira", qty: 2},
+        {value: "edredom", text: "Edredom", qty: 2},
+        {value: "cortina", text: "Cortina", qty: 2},
+        {value: "jogo-tapete-de-sala", text: "Jogo de tapete de Sala", qty: 1},
+        {value: "vasos-decorativos", text: "Vasos decorativos", qty: 1},
+        {value: "boleira-de-vidro", text: "Boleira de Vidro", qty: 1},
+        {value: "ferro-passar-roupa", text: "Ferro de passar roupa", qty: 1},
+        {value: "jogo-de-xicara", text: "Jogo de Xícara", qty: 2}
+      ];
+
+      async function loadGifts() {
+        const select = document.getElementById("listaItens");
+        while (select.options.length > 1) {
+          select.remove(1);
+        }
+
+        try {
+          const response = await fetch(SHEET_URL);
+          const csv = await response.text();
+          const lines = csv.split('\n').slice(1);
+
+          const reservedCount = {};
+          for (const line of lines) {
+            const parts = line.split(',');
+            if (parts.length > 1) {
+              const gift = parts[1].trim();
+              if (gift) {
+                reservedCount[gift] = (reservedCount[gift] || 0) + 1;
+              }
+            }
+          }
+
+          for (const gift of ALL_GIFTS) {
+            const alreadyReserved = reservedCount[gift.value] || 0;
+            const available = gift.qty - alreadyReserved;
+
+            if (available > 0) {
+              const optionText = `${gift.text} (${available} disponível${available > 1 ? "s" : ""})`;
+              const option = new Option(optionText, gift.value);
+              select.add(option);
+            }
+            // se esgotado, não mostra
+          }
+
+        } catch (err) {
+          console.error("Erro ao carregar lista:", err);
+          for (const gift of ALL_GIFTS) {
+            const option = new Option(`${gift.text} (${gift.qty} disponível)`, gift.value);
+            select.add(option);
+          }
+        }
+      }
+
+      window.addEventListener("DOMContentLoaded", loadGifts);
+
+      async function confirmarPresente() {
+        const nome = document.getElementById('nameBox').value.trim();
+        const select = document.getElementById('listaItens');
+        const index = select.selectedIndex;
+
+        if (!nome) {
+          alert("Por favor, digite seu nome.");
+          return;
+        }
+        if (index <= 0) {
+          alert("Por favor, selecione um presente.");
+          return;
+        }
+
+        const item = select.options[index].text;
+        const value = select.options[index].value;
+
+        const url = "https://api.sheetmonkey.io/form/djAo7pT3FzkBNLtx5aAq7C";
+
+        try {
+          const response = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body: `nome=${encodeURIComponent(nome)}&item=${encodeURIComponent(value)}`
+          });
+
+          if (response.ok) {
+            await loadGifts(); // recarrega lista atualizada
+            window.location.href = `confirmado.html?item=${encodeURIComponent(item)}&nome=${encodeURIComponent(nome)}`;
+          } else {
+            alert("Erro ao salvar, tente novamente.");
+            loadGifts();
+          }
+        } catch (err) {
+          alert("Erro de conexão com o servidor.");
+          console.error(err);
+          loadGifts();
+        }
+      }
+    </script>
+  </div>
+</body>
+</html>
